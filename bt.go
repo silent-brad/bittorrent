@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/silent-brad/bittorrent/internal/torrent"
+	"github.com/silent-brad/bittorrent/src/torrent"
 )
 
 func main() {
