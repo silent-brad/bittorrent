@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 type Pieces [][20]byte

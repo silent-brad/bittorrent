@@ -5,8 +5,8 @@ import (
 	"io"
 	"log"
 
-	"github.com/silent-brad/bittorrent/internal/client"
-	"github.com/silent-brad/bittorrent/internal/message"
+	"github.com/silent-brad/bittorrent/src/client"
+	"github.com/silent-brad/bittorrent/src/message"
 )
 
 // The progress we make while downloading a single piece

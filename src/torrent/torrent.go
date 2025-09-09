@@ -6,11 +6,11 @@ import (
 	"os"
 	"path/filepath"
 
-	. "github.com/silent-brad/bittorrent/internal/bencoding"
-	"github.com/silent-brad/bittorrent/internal/p2p"
-	. "github.com/silent-brad/bittorrent/internal/piece"
-	"github.com/silent-brad/bittorrent/internal/tracker"
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/bencoding"
+	"github.com/silent-brad/bittorrent/src/p2p"
+	. "github.com/silent-brad/bittorrent/src/piece"
+	"github.com/silent-brad/bittorrent/src/tracker"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 func validateTorrentFilename(filename string) {

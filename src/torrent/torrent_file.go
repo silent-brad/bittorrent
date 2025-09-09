@@ -1,6 +1,6 @@
 package torrent
 
-import "github.com/silent-brad/bittorrent/internal/piece"
+import "github.com/silent-brad/bittorrent/src/piece"
 
 type (
 	TorrentFile interface {

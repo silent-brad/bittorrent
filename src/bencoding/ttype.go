@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 type (

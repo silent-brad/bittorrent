@@ -6,8 +6,8 @@ import (
 	"io"
 	"log"
 
-	"github.com/silent-brad/bittorrent/internal/connection"
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	"github.com/silent-brad/bittorrent/src/connection"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 // Piece and Bitfield do not have a default length prefixes and payload sizes

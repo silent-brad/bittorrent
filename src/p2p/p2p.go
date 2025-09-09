@@ -5,9 +5,9 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/silent-brad/bittorrent/internal/client"
-	"github.com/silent-brad/bittorrent/internal/piece"
-	"github.com/silent-brad/bittorrent/internal/tracker"
+	"github.com/silent-brad/bittorrent/src/client"
+	"github.com/silent-brad/bittorrent/src/piece"
+	"github.com/silent-brad/bittorrent/src/tracker"
 )
 
 const maxBlockSize = 16384

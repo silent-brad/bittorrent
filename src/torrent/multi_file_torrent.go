@@ -3,8 +3,8 @@ package torrent
 import (
 	"strings"
 
-	. "github.com/silent-brad/bittorrent/internal/bencoding"
-	. "github.com/silent-brad/bittorrent/internal/piece"
+	. "github.com/silent-brad/bittorrent/src/bencoding"
+	. "github.com/silent-brad/bittorrent/src/piece"
 )
 
 // Multi file torrent structures

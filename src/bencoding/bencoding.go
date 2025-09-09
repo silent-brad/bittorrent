@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 func Decode(input string) TType {

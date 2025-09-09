@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	. "github.com/silent-brad/bittorrent/internal/connection"
+	. "github.com/silent-brad/bittorrent/src/connection"
 )
 
 const pstr = "BitTorrent protocol"

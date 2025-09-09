@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	. "github.com/silent-brad/bittorrent/internal/bencoding"
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/bencoding"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 // TODO See if this is even required or can we remove this?

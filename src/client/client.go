@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"log"
 
-	. "github.com/silent-brad/bittorrent/internal/bitfield"
-	. "github.com/silent-brad/bittorrent/internal/connection"
-	"github.com/silent-brad/bittorrent/internal/handshake"
-	"github.com/silent-brad/bittorrent/internal/message"
-	. "github.com/silent-brad/bittorrent/internal/tracker"
-	. "github.com/silent-brad/bittorrent/internal/utility"
+	. "github.com/silent-brad/bittorrent/src/bitfield"
+	. "github.com/silent-brad/bittorrent/src/connection"
+	"github.com/silent-brad/bittorrent/src/handshake"
+	"github.com/silent-brad/bittorrent/src/message"
+	. "github.com/silent-brad/bittorrent/src/tracker"
+	. "github.com/silent-brad/bittorrent/src/utility"
 )
 
 // Client connection to a peer
