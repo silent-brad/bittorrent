@@ -7,7 +7,7 @@ import (
 	"log"
 
 	"github.com/silent-brad/bittorrent/src/connection"
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 // Piece and Bitfield do not have a default length prefixes and payload sizes
@@ -59,7 +59,7 @@ func (m *Message) Serialize() []byte {
 		length = lengthPrefixes[messageID]
 	}
 
-	lengthPrefix := ToBigEndian(length, 4)
+	lengthPrefix := utility.ToBigEndian(length, 4)
 
 	buf = append(buf, lengthPrefix...)
 	buf = append(buf, byte(int(messageID)))
@@ -75,7 +75,7 @@ func New(id MessageID, payload ...byte) *Message {
 }
 
 func Deserialize(b []byte) *Message {
-	lengthPrefix := FromBigEndian(b[:4])
+	lengthPrefix := utility.FromBigEndian(b[:4])
 
 	// If keep alive
 	if lengthPrefix == 0 {
@@ -111,7 +111,7 @@ func Read(c *connection.Connection) (*Message, error) {
 		return nil, err
 	}
 
-	length := FromBigEndian(lengthBuf)
+	length := utility.FromBigEndian(lengthBuf)
 
 	log.Printf("lengthBuf is %v and length is %d\n", lengthBuf, length)
 
@@ -150,7 +150,7 @@ func (m *Message) ParseBlock(index int, buf []byte) (int, error) {
 		return 0, fmt.Errorf("payload is an invalid length")
 	}
 
-	blockIndex, begin, block := FromBigEndian(payload[:4]), FromBigEndian(payload[4:8]), payload[8:]
+	blockIndex, begin, block := utility.FromBigEndian(payload[:4]), utility.FromBigEndian(payload[4:8]), payload[8:]
 
 	if blockIndex != index {
 		return 0, fmt.Errorf("expected index %d, received %d instead", index, blockIndex)
@@ -179,7 +179,7 @@ func (m *Message) ParseHave() (int, error) {
 		return 0, fmt.Errorf("HAVE messages should have payloads of length 4")
 	}
 
-	index := FromBigEndian(m.Payload)
+	index := utility.FromBigEndian(m.Payload)
 
 	return index, nil
 }

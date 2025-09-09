@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 type (
@@ -29,7 +29,7 @@ func ToString(t TType) TString {
 	}
 
 	tString, ok := t.(TString)
-	Check(toTypeStatusCheck(ok, "TString"))
+	utility.Check(toTypeStatusCheck(ok, "TString"))
 
 	return tString
 }
@@ -49,7 +49,7 @@ func ToInt(t TType) TInt {
 	}
 
 	tInt, ok := t.(TInt)
-	Check(toTypeStatusCheck(ok, "TInt"))
+	utility.Check(toTypeStatusCheck(ok, "TInt"))
 
 	return tInt
 }
@@ -73,7 +73,7 @@ func ToList(t TType) TList {
 	}
 
 	tList, ok := t.(TList)
-	Check(toTypeStatusCheck(ok, "TList"))
+	utility.Check(toTypeStatusCheck(ok, "TList"))
 
 	return tList
 }
@@ -97,7 +97,7 @@ func ToDict(t TType) TDict {
 	}
 
 	tDict, ok := t.(TDict)
-	Check(toTypeStatusCheck(ok, "TDict"))
+	utility.Check(toTypeStatusCheck(ok, "TDict"))
 
 	return tDict
 }

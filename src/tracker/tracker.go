@@ -4,41 +4,39 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
-	. "github.com/silent-brad/bittorrent/src/bencoding"
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/bencoding"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
-// TODO See if this is even required or can we remove this?
 type Response struct {
 	failureReason  string
 	warningMessage string
 	interval       int
 	minInterval    int
-	trackerId      string
+	trackerID      string
 	complete       int
 	incomplete     int
 	peers          []Peer
 }
 
-// The peer_id is a 20 character string that is randomly generated at the start of each download
 func generatePeerID() string {
 	peerID := make([]string, 20)
-	for i := 0; i < 20; i++ {
-		isDigitOrLetter := RandomInt(0, 2)
+	for i := range peerID {
+		isDigitOrLetter := utility.RandomInt(0, 2)
 		switch isDigitOrLetter {
 		case 0:
-			peerID[i] = strconv.Itoa(RandomInt(0, 10))
+			peerID[i] = strconv.Itoa(utility.RandomInt(0, 10))
 		case 1:
-			peerID[i] = string(RandomChar())
+			peerID[i] = string(utility.RandomChar())
 		default:
-			Check(errors.New("invalid randomly generated integer"))
+			utility.Check(errors.New("invalid randomly generated integer"))
 		}
 	}
 
@@ -48,7 +46,7 @@ func generatePeerID() string {
 func parsePeersBinary(peersBinary string) []Peer {
 	const peerSize = 6
 	if len(peersBinary)%peerSize != 0 {
-		Check(errors.New(fmt.Sprintf("invalid peers string; length must be a multiple of %d", peerSize)))
+		utility.Check(errors.New(fmt.Sprintf("invalid peers string; length must be a multiple of %d", peerSize)))
 	}
 
 	peers := make([]Peer, 0)
@@ -63,22 +61,21 @@ func parsePeersBinary(peersBinary string) []Peer {
 	return peers
 }
 
-// Convert the tracker bencoding response to Response struct
-func parseTrackerResponse(metadata TDict) *Response {
+func parseTrackerResponse(metadata bencoding.TDict) *Response {
 	return &Response{
-		ToString(metadata["failure reason"]).Value(),
-		ToString(metadata["warning message"]).Value(),
-		ToInt(metadata["interval"]).Value(),
-		ToInt(metadata["min interval"]).Value(),
-		ToString(metadata["tracker id"]).Value(),
-		ToInt(metadata["complete"]).Value(),
-		ToInt(metadata["incomplete"]).Value(),
-		parsePeersBinary(ToString(metadata["peers"]).Value()),
+		bencoding.ToString(metadata["failure reason"]).Value(),
+		bencoding.ToString(metadata["warning message"]).Value(),
+		bencoding.ToInt(metadata["interval"]).Value(),
+		bencoding.ToInt(metadata["min interval"]).Value(),
+		bencoding.ToString(metadata["tracker id"]).Value(),
+		bencoding.ToInt(metadata["complete"]).Value(),
+		bencoding.ToInt(metadata["incomplete"]).Value(),
+		parsePeersBinary(bencoding.ToString(metadata["peers"]).Value()),
 	}
 }
 
-func buildTrackerURLParameters(infoHash, peerID string, port, length int) *QueryParameters {
-	return &QueryParameters{
+func buildTrackerURLParameters(infoHash, peerID string, port, length int) *utility.QueryParameters {
+	return &utility.QueryParameters{
 		"info_hash":  infoHash,
 		"peer_id":    peerID,
 		"port":       strconv.Itoa(port),
@@ -93,9 +90,8 @@ func queryTracker(trackerURL, infoHash, peerID string, length int) *http.Respons
 	var resp *http.Response
 	for port := 6881; port <= 6889; port++ {
 		parameters := buildTrackerURLParameters(infoHash, peerID, port, length)
-		resp = GET(trackerURL, parameters)
+		resp = utility.GET(trackerURL, parameters)
 
-		// TODO Might need to make this more dynamic for checking status code
 		if resp.StatusCode == 200 {
 			break
 		}
@@ -104,10 +100,8 @@ func queryTracker(trackerURL, infoHash, peerID string, length int) *http.Respons
 	return resp
 }
 
-// TODO Add support for UDP connections
-// Requests information from the given tracker
 func RequestTracker(trackerURL, info string, length int) ([]Peer, string, string) {
-	infoHash := string(GenerateSHA1Hash(info).Sum(nil))
+	infoHash := string(utility.GenerateSHA1Hash(info).Sum(nil))
 	var peerID string
 	var resp *http.Response
 	defer func() {
@@ -127,20 +121,20 @@ func RequestTracker(trackerURL, info string, length int) ([]Peer, string, string
 	}
 
 	if resp == nil {
-		Check(errors.New("cannot connect to tracker; unable to get response from announce url"))
+		utility.Check(errors.New("cannot connect to tracker; unable to get response from announce url"))
 	}
 
-	body, err := ioutil.ReadAll(resp.Body)
-	Check(err)
+	body, err := io.ReadAll(resp.Body)
+	utility.Check(err)
 
-	trackerResponseMetadata := ToDict(Decode(string(body)))
+	trackerResponseMetadata := bencoding.ToDict(bencoding.Decode(string(body)))
 
 	trackerResponse := parseTrackerResponse(trackerResponseMetadata)
 
 	if trackerResponse.failureReason != "" {
-		Check(errors.New(fmt.Sprintf("tracker failed with reason %s", trackerResponse.failureReason)))
+		utility.Check(fmt.Errorf("tracker failed with reason %s", trackerResponse.failureReason))
 	} else if len(trackerResponse.peers) == 0 {
-		Check(errors.New("no peers were provided by the tracker"))
+		utility.Check(errors.New("no peers were provided by the tracker"))
 	}
 
 	return trackerResponse.peers, infoHash, peerID

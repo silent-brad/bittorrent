@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 func Decode(input string) TType {
 	result, _, err := decode(input)
-	Check(err)
+	utility.Check(err)
 	return result
 }
 

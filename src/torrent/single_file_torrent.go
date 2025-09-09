@@ -1,6 +1,6 @@
 package torrent
 
-import . "github.com/silent-brad/bittorrent/src/piece"
+import "github.com/silent-brad/bittorrent/src/piece"
 
 // Single file torrent structures
 type (
@@ -13,7 +13,7 @@ type (
 		length      int
 		name        string
 		pieceLength int
-		Pieces
+		piece.Pieces
 	}
 )
 
@@ -29,7 +29,7 @@ func (t singleFileTorrentFile) GetLength() int {
 	return t.info.length
 }
 
-func (t singleFileTorrentFile) GetPieces() Pieces {
+func (t singleFileTorrentFile) GetPieces() piece.Pieces {
 	return t.info.Pieces
 }
 

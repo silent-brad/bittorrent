@@ -1,30 +1,29 @@
 package client
 
 import (
-	"errors"
 	"fmt"
 	"log"
 
-	. "github.com/silent-brad/bittorrent/src/bitfield"
-	. "github.com/silent-brad/bittorrent/src/connection"
+	"github.com/silent-brad/bittorrent/src/bitfield"
+	"github.com/silent-brad/bittorrent/src/connection"
 	"github.com/silent-brad/bittorrent/src/handshake"
 	"github.com/silent-brad/bittorrent/src/message"
-	. "github.com/silent-brad/bittorrent/src/tracker"
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/tracker"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 // Client connection to a peer
 // Choked refers to whether the peer is choked
 type Client struct {
-	Conn *Connection
-	Peer
+	Conn *connection.Connection
+	tracker.Peer
 	Choked bool
-	Bitfield
+	bitfield.Bitfield
 	InfoHash string
 	PeerID   string
 }
 
-func receiveBitfield(conn *Connection) (Bitfield, error) {
+func receiveBitfield(conn *connection.Connection) (bitfield.Bitfield, error) {
 	msg, err := message.Read(conn)
 	if err != nil {
 		return nil, err
@@ -37,20 +36,19 @@ func receiveBitfield(conn *Connection) (Bitfield, error) {
 	return msg.Payload, nil
 }
 
-// Creates a new client connection
-func New(peer Peer, infoHash, peerID string) (*Client, error) {
+func New(peer tracker.Peer, infoHash, peerID string) (*Client, error) {
 	address := peer.Address()
 	log.Println("connecting to", address)
 
-	conn, err := TCP(address, 3)
+	conn, err := connection.TCP(address, 3)
 	if err != nil {
-		return nil, errors.New(fmt.Sprintf("connection to %s rejected", address))
+		return nil, fmt.Errorf("connection to %s rejected", address)
 	}
 
 	h := handshake.New(infoHash, peerID)
 	err = handshake.Request(conn, h)
 	if err != nil {
-		return nil, errors.New(fmt.Sprintf("connection to %s dropped due to reason %s", address, err))
+		return nil, fmt.Errorf("connection to %s dropped due to reason %s", address, err)
 	}
 
 	log.Println("connected to", address)
@@ -88,9 +86,9 @@ func (c *Client) SendInterested() error {
 
 func (c *Client) SendRequest(index, begin, length int) error {
 	payload := make([]byte, 0, 12)
-	payload = append(payload, ToBigEndian(index, 4)...)
-	payload = append(payload, ToBigEndian(begin, 4)...)
-	payload = append(payload, ToBigEndian(length, 4)...)
+	payload = append(payload, utility.ToBigEndian(index, 4)...)
+	payload = append(payload, utility.ToBigEndian(begin, 4)...)
+	payload = append(payload, utility.ToBigEndian(length, 4)...)
 	log.Printf("request to download file %v\n", payload)
 	request := message.New(message.RequestID, payload...).Serialize()
 	log.Printf("request message is %v\n", request)
@@ -99,7 +97,7 @@ func (c *Client) SendRequest(index, begin, length int) error {
 }
 
 func (c *Client) SendHave(index int) error {
-	have := message.New(message.HaveID, ToBigEndian(index, 4)...)
+	have := message.New(message.HaveID, utility.ToBigEndian(index, 4)...)
 	t := have.Serialize()
 	fmt.Printf("serialized have is %v\n", t)
 	err := c.Conn.Send(have.Serialize())

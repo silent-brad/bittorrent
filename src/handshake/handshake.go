@@ -1,11 +1,10 @@
 package handshake
 
 import (
-	"errors"
 	"fmt"
 	"log"
 
-	. "github.com/silent-brad/bittorrent/src/connection"
+	"github.com/silent-brad/bittorrent/src/connection"
 )
 
 const pstr = "BitTorrent protocol"
@@ -61,7 +60,7 @@ func New(infoHash, peerID string) *Handshake {
 	}
 }
 
-func Request(conn *Connection, h *Handshake) error {
+func Request(conn *connection.Connection, h *Handshake) error {
 	log.Print("requesting handshake")
 	err := conn.Send(h.serialize())
 	if err != nil {
@@ -80,12 +79,10 @@ func Request(conn *Connection, h *Handshake) error {
 	response := deserialize(buf)
 
 	if response.infoHash != h.infoHash {
-		return errors.New(
-			fmt.Sprintf(
-				"info hash returned by peer does not match client's info hash; expected: %v, given: %v",
-				h.infoHash,
-				response.infoHash,
-			),
+		return fmt.Errorf(
+			"info hash returned by peer does not match client's info hash; expected: %v, given: %v",
+			h.infoHash,
+			response.infoHash,
 		)
 	}
 

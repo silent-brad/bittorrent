@@ -9,14 +9,6 @@ import (
 	"github.com/silent-brad/bittorrent/src/message"
 )
 
-// The progress we make while downloading a single piece
-// index -> index of the piece
-// client -> connection to the peer
-// buf -> downloaded blocks of the piece
-// downloaded -> confirmed amount of pieces downloaded
-// requested -> pieces that we have already requested for; we split this up as we may have requested for something
-// but did not manage to download it. requested also acts as the offset in the block
-// backlog -> ??
 type pieceProgress struct {
 	index      int
 	client     *client.Client

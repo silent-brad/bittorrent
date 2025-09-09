@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 type Pieces [][20]byte
@@ -17,7 +17,7 @@ func CreatePieces(piecesStr string) Pieces {
 	pieces := make([][pieceSize]byte, piecesCount)
 
 	if len(piecesStr)%pieceSize != 0 {
-		Check(errors.New(fmt.Sprintf("invalid pieces format; not a multiple of %d", pieceSize)))
+		utility.Check(errors.New(fmt.Sprintf("invalid pieces format; not a multiple of %d", pieceSize)))
 	}
 
 	for i := 0; i < piecesCount; i += pieceSize {

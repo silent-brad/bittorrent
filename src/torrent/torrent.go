@@ -1,16 +1,15 @@
 package torrent
 
 import (
-	"io/ioutil"
 	"log"
 	"os"
 	"path/filepath"
 
-	. "github.com/silent-brad/bittorrent/src/bencoding"
+	"github.com/silent-brad/bittorrent/src/bencoding"
 	"github.com/silent-brad/bittorrent/src/p2p"
-	. "github.com/silent-brad/bittorrent/src/piece"
+	"github.com/silent-brad/bittorrent/src/piece"
 	"github.com/silent-brad/bittorrent/src/tracker"
-	. "github.com/silent-brad/bittorrent/src/utility"
+	"github.com/silent-brad/bittorrent/src/utility"
 )
 
 func validateTorrentFilename(filename string) {
@@ -24,60 +23,42 @@ func validateTorrentFilename(filename string) {
 		err = &fileError{filename, "is not a .torrent file"}
 	}
 
-	Check(err)
+	utility.Check(err)
 }
 
 func readFileContents(filename string) string {
-	data, err := ioutil.ReadFile(filename)
-	Check(err)
+	data, err := os.ReadFile(filename)
+	utility.Check(err)
 	return string(data)
 }
 
-// Parses a torrent file into either a single file torrent or multi file torrent
-func parseTorrentFile(torrentMetadata TDict) (TorrentFile, bool) {
-	announce, info := ToString(torrentMetadata[announce]).Value(),
-		ToDict(torrentMetadata[info])
+func parseTorrentFile(torrentMetadata bencoding.TDict) (TorrentFile, bool) {
+	announce, info := bencoding.ToString(torrentMetadata[announce]).Value(),
+		bencoding.ToDict(torrentMetadata[info])
 
-	name, pieceLength, pieces := ToString(info[name]).Value(),
-		ToInt(info[pieceLength]).Value(),
-		CreatePieces(ToString(info[pieces]).Value())
-
-	var torrent TorrentFile
+	name, pieceLength, pieces := bencoding.ToString(info[name]).Value(),
+		bencoding.ToInt(info[pieceLength]).Value(),
+		piece.CreatePieces(bencoding.ToString(info[pieces]).Value())
 
 	isSingle := info["files"] == nil
 
-	if isSingle {
-		torrent = singleFileTorrentFile{
-			announce,
-			singleFileInfo{
-				length:      ToInt(info[length]).Value(),
-				name:        name,
-				pieceLength: pieceLength,
-				Pieces:      pieces,
-			},
-		}
-	} else {
-		torrent = multiFileTorrentFile{
-			announce,
-			multiFileInfo{
-				files:       parseFiles(ToList(info[files])),
-				name:        name,
-				pieceLength: pieceLength,
-				Pieces:      pieces,
-			},
-		}
-	}
-	return torrent, isSingle
+	return singleFileTorrentFile{
+		announce,
+		singleFileInfo{
+			length:      bencoding.ToInt(info[length]).Value(),
+			name:        name,
+			pieceLength: pieceLength,
+			Pieces:      pieces,
+		},
+	}, isSingle
 }
 
-// TODO Retry the download if the original returns a failure
-// Downloads a torrent from the given file path
 func Download(torrentFilename string) {
 	validateTorrentFilename(torrentFilename)
 
 	fileContents := readFileContents(torrentFilename)
 
-	torrentMetadata := ToDict(Decode(fileContents))
+	torrentMetadata := bencoding.ToDict(bencoding.Decode(fileContents))
 
 	torrentFile, isSingle := parseTorrentFile(torrentMetadata)
 
@@ -99,8 +80,7 @@ func Download(torrentFilename string) {
 	buf := torrent.Download()
 
 	if isSingle {
-		// If it is a single file, create the file and then write the buffer to i
-		err := ioutil.WriteFile(torrentFile.GetName(), buf, 0644)
+		err := os.WriteFile(torrentFile.GetName(), buf, 0644)
 		if err != nil {
 			log.Fatalf("failed to download file to %s due to reason %v", torrentFile.GetName(), err)
 		}
